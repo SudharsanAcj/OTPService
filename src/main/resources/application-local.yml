@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/otp_service
+    username: ${DB_USER:otp}
+    password: ${DB_PASSWORD:otp_password}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/otp_service
+    username: ${DB_USER:otp}
+    password: ${DB_PASSWORD:otp_password}
+    pool:
+      initial-size: 2
+      max-size: 10
+      max-idle-time: 30m
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+memcached:
+  servers: localhost:11211
+
+logging:
+  level:
+    com.org.otp: DEBUG
+    org.flywaydb: INFO

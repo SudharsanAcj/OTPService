@@ -1,0 +1,35 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:5432/${DB_NAME:otp_service}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+  r2dbc:
+    url: r2dbc:postgresql://${DB_HOST}:5432/${DB_NAME:otp_service}?sslMode=require
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    pool:
+      initial-size: 5
+      max-size: 20
+      max-idle-time: 30m
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+memcached:
+  servers: ${MEMCACHED_SERVERS}
+
+otp:
+  hmac:
+    secret-key: ${HMAC_SECRET_KEY}
+
+notification:
+  base-url: ${NOTIFICATION_SERVICE_URL}
+
+logging:
+  level:
+    com.org.otp: INFO
+    org.flywaydb: WARN

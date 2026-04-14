@@ -1,0 +1,17 @@
+target/
+*.class
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Env
+.env
+*.env.local
+
+# Docker volumes
+postgres_data/

@@ -1,0 +1,26 @@
+spring:
+  r2dbc:
+    url: r2dbc:h2:mem:///otp_test?options=DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+  datasource:
+    url: jdbc:h2:mem:otp_test;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  flyway:
+    enabled: false  # Tests manage schema directly
+
+otp:
+  hmac:
+    secret-key: test-hmac-secret-key-for-unit-tests
+
+memcached:
+  servers: localhost:11211
+
+notification:
+  base-url: http://localhost:8099
+
+logging:
+  level:
+    com.org.otp: DEBUG

@@ -1,0 +1,57 @@
+steps:
+  # Build and test
+  - name: 'maven:3.9-eclipse-temurin-21'
+    entrypoint: mvn
+    args: ['clean', 'verify', '-B', '-q']
+    id: 'build-and-test'
+
+  # Build Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/otp-service:${SHORT_SHA}'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/otp-service:latest'
+      - '.'
+    id: 'docker-build'
+    waitFor: ['build-and-test']
+
+  # Push image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '--all-tags'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/otp-service'
+    id: 'docker-push'
+    waitFor: ['docker-build']
+
+  # Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'otp-service'
+      - '--image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/otp-service:${SHORT_SHA}'
+      - '--region=${_REGION}'
+      - '--platform=managed'
+      - '--min-instances=1'
+      - '--max-instances=10'
+      - '--concurrency=80'
+      - '--memory=512Mi'
+      - '--cpu=1'
+      - '--set-env-vars=SPRING_PROFILES_ACTIVE=gcp'
+      - '--service-account=${_SERVICE_ACCOUNT}'
+      - '--vpc-connector=${_VPC_CONNECTOR}'
+    id: 'deploy'
+    waitFor: ['docker-push']
+
+substitutions:
+  _REGION: asia-south1
+  _REPO: otp-service
+  _VPC_CONNECTOR: otp-vpc-connector
+  _SERVICE_ACCOUNT: otp-service@${PROJECT_ID}.iam.gserviceaccount.com
+
+options:
+  logging: CLOUD_LOGGING_ONLY

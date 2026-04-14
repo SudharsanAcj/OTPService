@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: otp-service
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+
+otp:
+  defaults:
+    length: 6
+    expiry-seconds: 300
+    max-attempts: 5
+    max-resends: 3
+    resend-cooldown-seconds: 30
+  expiry-sweeper:
+    cron: "0 */1 * * * *"
+    batch-size: 500
+  hmac:
+    secret-key: ${HMAC_SECRET_KEY:local-dev-hmac-key-change-in-prod-32ch}
+
+memcached:
+  servers: ${MEMCACHED_SERVERS:localhost:11211}
+  operation-timeout-ms: 500
+  max-reconnect-delay-seconds: 30
+  connection-pool-size: 1
+
+notification:
+  base-url: ${NOTIFICATION_SERVICE_URL:http://localhost:8081}
+  timeout-ms: 5000
+  retry:
+    max-attempts: 3
+    backoff-ms: 1000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: otp-service
+
+logging:
+  level:
+    com.org.otp: DEBUG
+    org.springframework.r2dbc: INFO
+    io.r2dbc.postgresql: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} [reqId=%X{requestId}] [tenantId=%X{tenantId}] - %msg%n"

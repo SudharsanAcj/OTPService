@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: otp-postgres
+    environment:
+      POSTGRES_DB: otp_service
+      POSTGRES_USER: otp
+      POSTGRES_PASSWORD: otp_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U otp -d otp_service"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  memcached:
+    image: memcached:1.6-alpine
+    container_name: otp-memcached
+    ports:
+      - "11211:11211"
+    command: memcached -m 256 -c 1024 -t 4
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
